@@ -28,6 +28,7 @@ The documentation covers a multi-signature governance contract (M-of-N voting) w
 - Multi-owner configuration with configurable voting thresholds (minimum 2 owners, threshold 2 to N)
 - Proposal system: Config (change owners/threshold), Invoke (call other contracts), Upgrade (contract upgrades)
 - Proposal lifecycle: Pending → Approved/Rejected/Revoked → Executed (with ~1 week TTL)
+- v2 (contract version 11, testnet only so far; `docs/stellar/v2.md`): Settings (reject threshold, execution and config delays, executors), Queued and Cancelled statuses, `execute`, Cancel and InvokeBatch proposals, errors 25-34
 
 **Mainnet WASM Hash:** `ce84b965f3fdbf4ff9ea4c28813a7a30d6dd65c69d0d1bc19834d907a5e0d27b`
 

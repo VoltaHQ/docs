@@ -34,7 +34,7 @@ The dashboard uses two separate identities:
 - **Your account** signs you in to the dashboard: email and password, or Google or GitHub. New accounts are created from the **Sign Up** tab on the sign-in page, and two-factor sign-in is required.
 - **Your wallet** signs on-chain transactions. Use **Connect wallet** in the top bar, then **Verify wallet**, which asks you to sign a one-time message that links the wallet to your account. Verifying does not move funds.
 
-Only wallets listed as a vault's **owners** can propose and vote for it. The overview's *Your signing access* panel shows where you stand: *Connect your signing wallet*, *Verify this wallet*, *This wallet is not a vault owner*, or *Ready to approve*.
+Only wallets listed as a vault's **owners** can propose and vote for it. On Stellar, a vault can also list **executors**: wallets that may execute approved, timelocked proposals but can't propose or vote. The overview's *Your signing access* panel shows where you stand: *Connect your signing wallet*, *Verify this wallet*, *This wallet is not a vault owner*, *This wallet is an executor*, or *Ready to approve*.
 
 Organisation admins also manage team members. Read-only users can see vaults and payments but can't propose or move funds.
 
@@ -42,8 +42,8 @@ Organisation admins also manage team members. Read-only users can see vaults and
 
 | Sidebar item | What it does |
 |---|---|
-| **Overview** | Total treasury balance, your signing access, payments waiting for your approval, recent payments, recipients |
-| **Payments** | Every proposal, with tabs *Needs your approval*, *Waiting on others* and *All payments* |
+| **Overview** | Total treasury balance, your signing access, open proposals (waiting for your approval, timelocked or ready to execute), recent payments, recipients |
+| **Payments** | Every proposal, with tabs *Needs your approval*, *Waiting on others*, *Ready to execute* (Stellar) and *All payments* |
 | **Treasury** | Your vaults, their balances and owners; create a vault from here |
 | **Bridge** | Move USDC between Stellar and EVM chains (Circle CCTP) |
 | **dApps** | EVM only: connect a vault to dApps |
@@ -60,3 +60,4 @@ The top bar holds the network, notifications and your wallet.
 - [Using the dashboard](flows.md): every flow, step by step
 - [Buy and cash out](buy-and-cash-out.md): card purchases and cash-out providers in each environment
 - [Testing guide](testing.md): setup, a test checklist and known limitations
+- [Testing Stellar vault v2](testing-stellar-v2.md): timelocks, cancel, executors and batches on testnet
