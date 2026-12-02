@@ -51,8 +51,8 @@ Leave a payment at **Ready to execute** without executing it.
 ## Known limitations
 
 - **v2 is testnet only.** Mainnet vaults stay on their current version until v2 is released there.
-- **Nothing executes automatically.** A ready proposal runs only when an owner or executor executes it.
-- **Executors need a timelock.** Without one, the approving vote runs the proposal and there's nothing left to execute.
+- **Without a timelock, the final approval runs the proposal** in the same transaction, as before v2. There's no separate execute step, so executors have nothing to do.
+- **With a timelock, nothing runs when it ends.** The proposal waits at **Ready to execute** until an owner or executor executes it, for up to 7 days.
 - **A rules, owner or upgrade change cancels every older open proposal**, including timelocked ones. Propose them again afterwards.
 - **Open proposals are read from the vault contract**, covering the 100 most recent proposals on each vault.
 
