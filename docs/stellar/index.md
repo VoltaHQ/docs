@@ -1019,7 +1019,7 @@ The contract emits the following events:
 - `inv_err`: Emitted when invoke result conversion fails
 - `vote`: Emitted when a vote is cast
 
-v2 adds `stg_set`, `que_prop`, `queued`, `executed`, `cncl_prop`, `binv_ok` and `binv_err`. See [Vault v2 events](v2.md#events).
+v2 adds `stg_set`, `que_prop`, `queued`, `executed`, `cncl_prop`, `binv_ok` and `binv_err`, and `exec_prop` is now also emitted by `execute`. See [Vault v2 events](v2.md#events).
 
 ### Listening to Events
 
