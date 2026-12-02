@@ -111,6 +111,12 @@ See the [Creating Your First Proposal](./first-proposal.md) tutorial for detaile
 | `vote` | Vote Yes/No/Abstain on a proposal | Owners only |
 | `revoke_proposal` | Cancel a pending proposal | Original proposer only |
 | `version` | Get contract version | Anyone |
+| `get_settings` | v2: view the reject threshold, delays and executors | Anyone |
+| `get_queue_info` | v2: when a queued proposal can run and when its window closes | Anyone |
+| `execute` | v2: run a queued proposal after its timelock | Owners and executors |
+| `invoke_batch` | v2: propose up to 10 calls as one proposal (auto-votes Yes) | Owners only |
+
+v2 also adds Settings and Cancel proposals through `propose`. See [Vault v2](../v2.md).
 
 ## Security Considerations
 

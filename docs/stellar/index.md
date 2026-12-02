@@ -22,6 +22,7 @@ New to Volta? Start here:
 - **[Getting Started](./tutorials/getting-started.md)** - Deploy and initialize your first Volta contract
 - **[Creating Your First Proposal](./tutorials/first-proposal.md)** - Step-by-step guide to creating and voting on proposals
 - **[dApp Integration](./tutorials/integration.md)** - Integrate Volta into your application with TypeScript examples
+- **[Vault v2](./v2.md)** - Timelocks, cancel, executors, a reject threshold and batched calls
 - **[Troubleshooting](./troubleshooting.md)** - Common errors and solutions
 
 ## Overview
@@ -33,6 +34,7 @@ The Volta contract is a multi-signature governance contract that enables:
 - **Voting mechanism**: Owners vote on proposals with configurable thresholds
 - **Contract invocation**: Ability to call other contracts with proper authorization
 - **Upgrade mechanism**: Contract upgrade capabilities
+- **v2 controls** (testnet): timelocks, cancellation, executor keys, a reject threshold and atomic batches. See [Vault v2](v2.md).
 
 > **📦 Deployment**
 >
@@ -47,7 +49,7 @@ The Volta contract is a multi-signature governance contract that enables:
 - **Owners**: Addresses that can create proposals and vote
 - **Threshold**: Minimum number of "Yes" votes required to approve a proposal
 - **Proposals**: Actions that require owner consensus before execution
-- **Proposal Types**: Config, Invoke, Upgrade
+- **Proposal Types**: Config, Invoke, Upgrade; v2 adds Settings, Cancel and InvokeBatch
 
 ### Proposal Lifecycle
 
@@ -56,6 +58,8 @@ The Volta contract is a multi-signature governance contract that enables:
 3. **Executed**: Proposal executed successfully
 4. **Rejected**: Approval becomes mathematically impossible
 5. **Revoked**: Creator revokes the proposal
+
+v2 vaults with a delay add **Queued** (approved, waiting out the timelock) and **Cancelled**. See [the v2 lifecycle](v2.md#proposal-lifecycle-with-a-delay).
 
 ### Limitations
 
@@ -988,8 +992,18 @@ The contract uses the following error codes:
 | 15 | `NotCaller` | Caller is not the proposal creator |
 | 19 | `InvokeNotAllowed` | Cannot directly propose Invoke proposals |
 | 22 | `InvalidUpgrade` | Upgrade hash is invalid |
-| 23 | `AddressNotOnLedger` | Target contract address doesn't exist on ledger |
+| 23 | `AddressNotExecutable` | Target contract address doesn't exist on ledger |
 | 24 | `InvalidFunctionName` | Function name is empty |
+| 25 | `InvalidRejectThreshold` | v2: reject threshold out of range |
+| 26 | `NoSettingsChanges` | v2: Settings proposal identical to current settings |
+| 27 | `InvalidDelay` | v2: delay over 30 days, or config delay shorter than execution delay |
+| 28 | `ProposalNotQueued` | v2: proposal isn't queued |
+| 29 | `TimelockNotElapsed` | v2: executed before its timelock ended |
+| 30 | `ProposalExpired` | v2: executed after its 7-day window closed |
+| 31 | `InvalidCancelTarget` | v2: cancel target isn't Pending or Queued |
+| 32 | `InvalidBatch` | v2: batch has no calls or more than 10 |
+| 33 | `InvalidExecutors` | v2: more than 10 executors, or a duplicate |
+| 34 | `NotExecutor` | v2: caller is neither an owner nor an executor |
 
 ## Events
 
@@ -1004,6 +1018,8 @@ The contract emits the following events:
 - `inv_ok`: Emitted when a contract invocation succeeds
 - `inv_err`: Emitted when invoke result conversion fails
 - `vote`: Emitted when a vote is cast
+
+v2 adds `stg_set`, `que_prop`, `queued`, `executed`, `cncl_prop`, `binv_ok` and `binv_err`, and `exec_prop` is now also emitted by `execute`. See [Vault v2 events](v2.md#events).
 
 ### Listening to Events
 

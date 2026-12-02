@@ -2,6 +2,8 @@
 
 This guide is for testing the dashboard end to end. Test on **[dashboard.dev.voltacircuit.com](https://dashboard.dev.voltacircuit.com)** with the **Stellar testnet** network selected, unless a row below says otherwise. Testnet assets are free and nothing there has real value.
 
+Testing the Stellar vault v2 controls (timelocks, cancel, executors and batches)? See [Testing Stellar vault v2](testing-stellar-v2.md).
+
 ## Setup
 
 1. **A Volta account.** Sign up on the development site (**Sign Up** tab) and set up two-factor sign-in.
@@ -49,7 +51,7 @@ Steps for each flow are on [Using the dashboard](flows.md).
 - **Recipients are read-only** in the new dashboard; add and edit them in the classic app.
 - **Injective** has no owner changes, swap, bridge or buy with card yet.
 - **Bridge transfers in progress** are remembered by the browser that started them. Another owner can finish one with **Finish a transfer started elsewhere**.
-- **Vault upgrades** only appear for vaults on an older contract version, which new testnet vaults aren't.
+- **Vault upgrades** only appear for vaults on an older contract version, which new testnet vaults aren't. Testnet vaults created before v2 do show it.
 - **Soroban payments carry no memo**, so they can't pay exchange deposit addresses that need one.
 
 ## Reporting a problem

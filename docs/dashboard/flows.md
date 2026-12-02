@@ -61,17 +61,17 @@ The review step also warns when your wallet isn't verified or isn't an owner of 
 
 ## Approve, reject or revoke a payment
 
-**Payments** has three tabs: **Needs your approval** (with a count in the menu), **Waiting on others** and **All payments**. Open a payment to see:
+**Payments** has the tabs **Needs your approval** (with a count in the menu), **Waiting on others**, **Ready to execute** (Stellar) and **All payments**. Open a payment to see:
 
 - **What will happen** (or **Summary** once it's finished): amount, destination and asset
 - **Progress**: each owner's vote (*Approved*, *Rejected*, *Not voted*) against the threshold
 - **Details**: vault, creation time, proposal number and a link to the block explorer
 - Your voting panel, which explains why you can or can't vote right now
 
-To vote, select **Vote Yes**, **Vote No** or **Abstain** and sign in your wallet. When the vote that meets the threshold lands, the proposal executes in the same transaction and the funds move.
+To vote, select **Vote Yes**, **Vote No** or **Abstain** and sign in your wallet. When the vote that meets the threshold lands, the proposal executes in the same transaction and the funds move. On a Stellar vault with a timelock, that vote starts the timelock instead; see [Timelocked proposals](#timelocked-proposals-execute-or-cancel).
 
 - Only the owner who created a proposal can **Revoke proposal** while it is pending.
-- A proposal is rejected automatically once enough owners vote no that it can no longer pass.
+- A proposal is rejected automatically once enough owners vote no that it can no longer pass, or, on a Stellar vault with a reject threshold, once that many owners vote No.
 - Proposals expire after about a week. Voting closes 30 seconds before expiry.
 
 ## Change owners and approvals
@@ -86,13 +86,56 @@ Nothing changes until the current owners approve it. The page warns if you remov
 !!! note
     When an owner change or upgrade executes, every other pending proposal on that vault is cancelled. Re-propose them afterwards.
 
+## Vault rules
+
+Stellar vaults on contract version 11 (v2) have a **Vault rules** section on the vault page. It shows:
+
+| Rule | What it controls | Default |
+|---|---|---|
+| **No votes** | How many No votes reject a proposal | *Rejected once approval becomes impossible* |
+| **Payment and contract call timelock** | How long an approved payment, contract call or batch waits before it can be executed | *None, runs on approval* |
+| **Owner, rules and upgrade timelock** | The same for owner changes, rules changes and upgrades. At least the payment timelock, at most 30 days. | *None, runs on approval* |
+| **Executors** | Extra wallets that may execute approved proposals, but can't propose or vote | *None, only owners execute* |
+
+To change them, select **Change rules**, edit the rules, then **Review and propose**. The review lists every rule that changes, with executors marked as added or removed. Like an owner change, a rules change runs only after the owners approve it, waits for the current owner and rules timelock, and cancels every other open proposal on the vault when it executes.
+
+The page warns with *A minority could block proposals* when the No-vote rule would let fewer owners block a proposal than are needed to approve one. That includes blocking their own removal.
+
+The contract behind these rules is documented in [Vault v2](../stellar/v2.md).
+
+## Timelocked proposals: execute or cancel
+
+On a vault with a timelock, the approving vote doesn't run the proposal. It shows **Timelocked**, with the time it becomes executable. Then:
+
+1. When the timelock ends it shows **Ready to execute** and appears under **Payments → Ready to execute**, on the **Overview** and in the sidebar count.
+2. Any owner or executor opens it and selects **Execute**, then signs. The result is *Executed. The proposal ran on chain.*, and the proposal records who executed it.
+3. It must be executed within **7 days** of becoming ready. After that it shows **Window closed** and can't run; propose it again if it's still needed.
+
+Owners and executors get a notification when a proposal becomes ready to execute, and another 24 hours before its window closes.
+
+To stop a proposal before it runs, open it and select **Propose cancellation**. This creates a Cancel proposal that the owners approve like any other. A Cancel proposal is never timelocked, so it can land before the operation it stops. Once approved, the original shows **Cancelled** and can never run. Cancelling also works on a proposal that is still waiting for approvals.
+
+A proposal that the vault no longer holds, for example because a rules or owner change cancelled it, shows **Closed on chain** and offers no actions.
+
+## Executor wallets
+
+An executor wallet can execute a vault's approved proposals without being one of its owners. Anyone who connects and verifies an executor wallet, in any organisation, can see that vault and its proposals:
+
+- *Your signing access* shows *This wallet is an executor*.
+- The **Overview** lists the vault's open proposals, and the sidebar counts those ready to execute.
+- Proposals show **Execute** once their timelock ends. Executors never see vote buttons.
+
+Executors only matter when a timelock is set. Without one, the approving vote runs the proposal and there is nothing left to execute.
+
 ## Upgrade a vault
 
-When a vault runs an older contract version, its page shows *Upgrade to contract version N before this vault can send*. Select **Propose upgrade**. Older vaults may need two or three proposals; the notice says how many, and owners approve them from the last to the first.
+When a vault runs an older contract version, its page shows *Upgrade to contract version N before this vault can send*. Select **Propose upgrade**. Stellar vaults need contract version 11 for vault rules, timelocks, executors and batches; until then the rules page shows *Upgrade this vault first*. Older vaults may need two or three proposals; the notice says how many, and owners approve them from the last to the first.
 
 ## Tx builder
 
 **Tx builder** proposes a call to any contract in three steps: **Vault**, **Call** (contract, function and arguments) and **Review and propose**. Like a payment, it runs only after enough owners approve it.
+
+On a Stellar vault at contract version 11, **Add to batch** on the review step sets the call aside and starts another. A batch holds up to 10 calls and is proposed and approved as one proposal. The calls run in order, and if any of them fails, none take effect. Removing a call from the batch clears the confirmation, so you check the batch again before proposing it.
 
 ## Recipients
 
@@ -130,7 +173,7 @@ If a step fails, **Retry** or **Resume** continues where it stopped.
 
 ## Notifications
 
-The bell in the top bar lists *Unread* and *Earlier* notifications, such as proposals waiting for your vote.
+The bell in the top bar lists *Unread* and *Earlier* notifications, such as proposals waiting for your vote. On Stellar, owners and executors are also told when a timelocked proposal becomes ready to execute, and 24 hours before its execution window closes.
 
 ## Settings
 
@@ -151,4 +194,5 @@ The bell in the top bar lists *Unread* and *Earlier* notifications, such as prop
 | Swap | ✓ (Soroswap) | Where enabled (Uniswap) | |
 | Cash out | ✓ | | |
 | Deploy asset | ✓ | | |
+| Vault rules, timelocks, cancel, executors, batches | ✓ (contract version 11) | | |
 | dApps | | ✓ | |

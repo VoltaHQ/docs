@@ -232,6 +232,90 @@ stellar contract upload \
 
 ---
 
+## v2 Errors
+
+These errors come from the [v2 controls](v2.md): reject threshold, timelocks, cancel, executors and batches.
+
+### InvalidRejectThreshold (Error Code 25)
+
+**Cause:** The Settings proposal sets `reject_threshold` to 0 or above the owner count, or a Config proposal would leave fewer owners than the current `reject_threshold`.
+
+**Solution:** Use a value between 1 and the owner count, or `null` for the default rule. To shrink the owner set below the threshold, lower or clear `reject_threshold` in a Settings proposal first.
+
+---
+
+### NoSettingsChanges (Error Code 26)
+
+**Cause:** The Settings proposal is identical to the current settings.
+
+**Solution:** Read `get_settings()`, change at least one field, and send the whole struct.
+
+---
+
+### InvalidDelay (Error Code 27)
+
+**Cause:** A delay is over 30 days (2,592,000 seconds), or `config_delay` is shorter than `execution_delay`.
+
+**Solution:** Keep both delays within 30 days, with `config_delay` at least `execution_delay`.
+
+---
+
+### ProposalNotQueued (Error Code 28)
+
+**Cause:** `execute` or `get_queue_info` was called for a proposal that isn't queued: it is still pending, already executed or cancelled, or the vault has no delay so it ran on approval.
+
+**Solution:** Check the proposal with `get_proposal`. Only a `Queued` proposal can be executed.
+
+---
+
+### TimelockNotElapsed (Error Code 29)
+
+**Cause:** `execute` was called before the proposal's `executable_at`.
+
+**Solution:** Read `get_queue_info` and wait until `executable_at` has passed on the ledger clock.
+
+---
+
+### ProposalExpired (Error Code 30)
+
+**Cause:** `execute` was called after `expires_at`, 7 days after the proposal became executable.
+
+**Solution:** The proposal can no longer run. Propose it again if it is still needed.
+
+---
+
+### InvalidCancelTarget (Error Code 31)
+
+**Cause:** The proposal to cancel doesn't exist, was invalidated by a Config, Settings or Upgrade change, or is no longer Pending or Queued. This also happens when the target executes before the cancel is approved: the approving vote on the cancel then fails.
+
+**Solution:** Check the target with `get_proposal`. If it already executed, revoke the cancel proposal.
+
+---
+
+### InvalidBatch (Error Code 32)
+
+**Cause:** `invoke_batch` was called with no calls or more than 10.
+
+**Solution:** Send between 1 and 10 calls. Split larger batches into several proposals.
+
+---
+
+### InvalidExecutors (Error Code 33)
+
+**Cause:** The Settings proposal lists more than 10 executors, or the same address twice.
+
+**Solution:** Remove duplicates and keep the list to 10 addresses or fewer.
+
+---
+
+### NotExecutor (Error Code 34)
+
+**Cause:** `execute` was called by an address that is neither an owner nor an executor.
+
+**Solution:** Sign with an owner key or with one of the addresses in `get_settings().executors`.
+
+---
+
 ## Common Issues
 
 ### Proposal Expired Before Voting Completed
@@ -246,9 +330,9 @@ stellar contract upload \
 
 ### Proposals Invalidated After Config Change
 
-**Symptom:** Existing proposals return `ProposalNotPending` after a config change is executed.
+**Symptom:** Existing proposals return `ProposalNotPending` after a config, settings or upgrade change is executed.
 
-**Cause:** When a Config or Upgrade proposal is executed, all prior pending proposals are invalidated. This is a security feature to ensure proposals are approved by the current owner set.
+**Cause:** When a Config, Settings or Upgrade proposal is executed, all prior pending and queued proposals are invalidated. This is a security feature to ensure proposals are approved by the current owner set.
 
 **Solution:** Re-create any necessary proposals after config changes. Coordinate config changes to minimize disruption.
 
