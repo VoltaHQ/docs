@@ -22,13 +22,17 @@ These dates are Stellar's plans and may change.
 
 Every vault action that needs an owner or executor (`propose`, `vote`, `execute`, `invoke`, `invoke_batch`, `revoke_proposal`) calls `require_auth()` on that address. Stellar then checks the approval according to the type of address:
 
-- **A `G…` account:** its signers and thresholds. Once stage 2 is live, an owner who adds a post-quantum signer to their account protects every vault they're on, with the same address. No vault proposal is needed.
+- **A `G…` account:** its signers, their weights and the account's thresholds. Once stage 2 is live, an owner can protect every vault they're on, keeping the same address and with no vault proposal, by making the post-quantum signer **required**. Adding a post-quantum signer is not enough on its own: while the Ed25519 key alone can still meet the account's threshold, an attacker who breaks Ed25519 can still approve for that owner.
 - **A `C…` smart account:** the account contract's own `__check_auth`. A smart account that verifies ML-DSA signatures can be a vault owner or executor today.
 
 ## What to do now
 
 1. **Know your exposure.** A `G…` address is the account's Ed25519 public key, so it's already public. Count how many of your vault's owners sign only with Ed25519.
-2. **Plan the stage 2 migration.** When your wallet supports post-quantum signers, add one to each owner and executor account, then retire the Ed25519 key once Stellar recommends it. Prefer requiring both signatures during the transition.
+2. **Plan the stage 2 migration.** When your wallet supports post-quantum signers, change each owner and executor account so that no approval can be made without the post-quantum signer:
+    - **Hybrid (recommended during the transition):** set the weights and thresholds so that only the Ed25519 and post-quantum signers together reach the threshold. For example, give each a weight of 1 and set the thresholds to 2.
+    - **Post-quantum only:** set the Ed25519 key's weight to 0 once Stellar recommends retiring it.
+
+    Check the result: if the Ed25519 key's weight alone meets the medium threshold, the account is still exposed.
 3. **If you need post-quantum protection before stage 2**, make some owners ML-DSA smart accounts. Replace owners with a normal owner change proposal. See the limits below.
 
 ## Post-quantum smart accounts as owners
